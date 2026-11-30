@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:topmortarseller/util/colors/color.dart';
 
 class MTextField extends StatefulWidget {
@@ -25,6 +26,8 @@ class MTextField extends StatefulWidget {
     this.inputAction,
     this.rightContent,
     this.controller,
+    this.autofillHints,
+    this.inputFormatters,
   });
   final String? id;
   final String label;
@@ -47,6 +50,8 @@ class MTextField extends StatefulWidget {
   final Widget? rightContent;
   final TextInputAction? inputAction;
   final TextEditingController? controller;
+  final Iterable<String>? autofillHints;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<MTextField> createState() => _MTextFieldState();
@@ -113,6 +118,8 @@ class _MTextFieldState extends State<MTextField> {
                   textInputAction: widget.inputAction,
                   enabled: widget.enabled,
                   controller: widget.controller,
+                  autofillHints: widget.autofillHints,
+                  inputFormatters: widget.inputFormatters,
                   focusNode: focusNode,
                   validator: widget.validator,
                   maxLength: widget.maxLength,

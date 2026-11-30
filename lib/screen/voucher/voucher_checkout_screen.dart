@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:topmortarseller/model/voucher_model.dart';
 import 'package:topmortarseller/screen/voucher/voucher_product_screen.dart';
+import 'package:topmortarseller/screen/voucher/vouchers_screen.dart';
 import 'package:topmortarseller/services/voucher_api.dart';
 import 'package:topmortarseller/util/colors/color.dart';
 import 'package:topmortarseller/util/currency_format.dart';
@@ -22,7 +23,7 @@ class VoucherCheckoutScreen extends StatefulWidget {
 }
 
 class _VoucherCheckoutScreenState extends State<VoucherCheckoutScreen> {
-  bool isLoading = false;
+  bool isLoading = true;
 
   List<VoucherModel> vouchers = [];
   List<VoucherModel> selectedVouchers = [];
@@ -49,6 +50,16 @@ class _VoucherCheckoutScreenState extends State<VoucherCheckoutScreen> {
     );
   }
 
+  Future<void> _openVoucherCatalog() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => VouchersScreen(idContact: widget.idContact),
+      ),
+    );
+    if (mounted) getVouchers();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -58,22 +69,55 @@ class _VoucherCheckoutScreenState extends State<VoucherCheckoutScreen> {
         centerTitle: false,
         backgroundColor: cWhite,
         foregroundColor: cDark100,
+        actions: [
+          IconButton(
+            tooltip: 'Cari voucher untuk diklaim',
+            onPressed: _openVoucherCatalog,
+            icon: const Icon(Icons.add_card_outlined),
+          ),
+        ],
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator.adaptive())
           : vouchers.isEmpty
-          ? const Center(
-              child: Text(
-                "Belum ada voucher yang di klaim",
-                textAlign: TextAlign.center,
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.confirmation_number_outlined, size: 48),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Belum ada voucher yang diklaim',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    MElevatedButton(
+                      onPressed: _openVoucherCatalog,
+                      title: 'Cari dan Klaim Voucher',
+                    ),
+                  ],
+                ),
               ),
             )
           : ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
-              itemCount: vouchers.length,
+              itemCount: vouchers.length + 1,
               padding: const EdgeInsets.all(12),
               separatorBuilder: (context, index) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
+                if (index == vouchers.length) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: MElevatedButton(
+                      onPressed: _openVoucherCatalog,
+                      title: 'Klaim Voucher Lainnya',
+                      isFullWidth: true,
+                    ),
+                  );
+                }
+
                 final item = vouchers[index];
                 final day = MyDateFormat.formatDate(
                   item.expDate,
