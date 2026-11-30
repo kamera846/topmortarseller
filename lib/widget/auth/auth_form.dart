@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:topmortarseller/model/contact_model.dart';
 import 'package:topmortarseller/services/api.dart';
 import 'package:topmortarseller/services/auth_api.dart';
@@ -148,6 +149,7 @@ class _AuthFormWidgetState extends State<AuthFormWidget> {
             final userData = ContactModel.fromJson(apiResponse.data!);
             await saveLoginState(phoneNumber, password);
             await saveContactModel(userData);
+            TextInput.finishAutofillContext(shouldSave: true);
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
@@ -451,13 +453,16 @@ class _AuthFormWidgetState extends State<AuthFormWidget> {
           label: 'Nomor Telpon',
           prefixIcon: Icons.phone,
           keyboardType: TextInputType.phone,
+          autofillHints: const [AutofillHints.username],
+          inputAction: TextInputAction.next,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9+]')),
+          ],
           errorText: _phoneError,
           onChanged: (value) {
-            var formattedValue = value.replaceAll(RegExp(r'[^0-9+]'), '');
-            final String? phoneValidator = Validator.phoneAuth(formattedValue);
+            final String? phoneValidator = Validator.phoneAuth(value);
             setState(() {
               _phoneError = phoneValidator;
-              _phoneController.text = formattedValue;
             });
           },
         ),
@@ -470,6 +475,8 @@ class _AuthFormWidgetState extends State<AuthFormWidget> {
           controller: _passwordController,
           label: 'Kata Sandi',
           obscure: _isPasswordHidden,
+          autofillHints: const [AutofillHints.password],
+          inputAction: TextInputAction.done,
           prefixIcon: Icons.lock_outline,
           errorText: _passwordError,
           onChanged: (value) {
@@ -601,6 +608,6 @@ class _AuthFormWidgetState extends State<AuthFormWidget> {
       ),
     );
 
-    return Column(children: formList);
+    return AutofillGroup(child: Column(children: formList));
   }
 }
